@@ -1,2 +1,2 @@
 web: bin/rails server
-css: bin/rails tailwindcss:watch
+css: tailwindcss -i app/assets/tailwind/application.css -o app/assets/builds/app.css --watch --poll --content "./app/views/**/*.{erb,html,haml,slim},./app/helpers/**/*.rb,./app/javascript/**/*.js,./app/assets/**/*.{css,js}"

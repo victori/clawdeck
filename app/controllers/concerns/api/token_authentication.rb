@@ -31,14 +31,24 @@ module Api
     end
 
     def update_agent_info_from_headers
-      agent_name = request.headers["X-Agent-Name"]
-      agent_emoji = request.headers["X-Agent-Emoji"]
+      agent_name = safe_header("X-Agent-Name")
+      agent_emoji = safe_header("X-Agent-Emoji")
 
       updates = { agent_last_active_at: Time.current }
       updates[:agent_name] = agent_name if agent_name.present?
       updates[:agent_emoji] = agent_emoji if agent_emoji.present?
 
       current_user.update_columns(updates)
+    end
+
+    def safe_header(name)
+      value = request.headers[name]
+      return nil if value.nil?
+
+      str = value.to_s.dup
+      str.force_encoding("UTF-8") if str.encoding == Encoding::ASCII_8BIT
+      str = str.encode("UTF-8", invalid: :replace, undef: :replace, replace: "") unless str.valid_encoding?
+      str
     end
   end
 end

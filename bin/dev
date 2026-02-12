@@ -8,6 +8,14 @@ fi
 # Default to port 3000 if not specified
 export PORT="${PORT:-3000}"
 
+# Prefer a locally installed Tailwind binary on FreeBSD.
+if [ -z "$TAILWINDCSS_INSTALL_DIR" ]; then
+  if command -v tailwindcss >/dev/null 2>&1; then
+    tailwind_bin="$(command -v tailwindcss)"
+    export TAILWINDCSS_INSTALL_DIR="$(dirname "$tailwind_bin")"
+  fi
+fi
+
 # Let the debug gem allow remote connections,
 # but avoid loading until `debugger` is called
 export RUBY_DEBUG_OPEN="true"

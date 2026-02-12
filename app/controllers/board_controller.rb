@@ -5,7 +5,7 @@ class BoardController < ApplicationController
 
     # Filter by tag if specified
     if params[:tag].present?
-      @tasks = @tasks.where("? = ANY(tags)", params[:tag])
+      @tasks = @tasks.tagged_with(params[:tag])
       @current_tag = params[:tag]
     end
 
@@ -19,7 +19,7 @@ class BoardController < ApplicationController
     }
 
     # Get all unique tags for the sidebar filter
-    @all_tags = current_user.tasks.where.not(tags: []).pluck(:tags).flatten.uniq.sort
+    @all_tags = Task.tags_list(current_user.tasks)
   end
 
   def update_task_status

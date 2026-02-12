@@ -174,7 +174,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_31_142501) do
     t.integer "project_id"
     t.integer "reach", default: 0, null: false
     t.integer "status", default: 0, null: false
-    t.string "tags", default: [], array: true
+    if ActiveRecord::Base.connection.adapter_name == "SQLite"
+      t.text "tags", default: "[]", null: false
+    else
+      t.string "tags", default: [], array: true
+    end
     t.bigint "task_list_id"
     t.datetime "updated_at", null: false
     t.integer "user_id"

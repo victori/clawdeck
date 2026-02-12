@@ -89,7 +89,7 @@ module Api
         end
 
         if params[:tag].present?
-          @tasks = @tasks.where("? = ANY(tags)", params[:tag])
+          @tasks = @tasks.tagged_with(params[:tag])
         end
 
         if params[:completed].present?
@@ -176,8 +176,8 @@ module Api
 
       def set_task_activity_info(task)
         task.activity_source = "api"
-        task.actor_name = request.headers["X-Agent-Name"]
-        task.actor_emoji = request.headers["X-Agent-Emoji"]
+        task.actor_name = safe_header("X-Agent-Name")
+        task.actor_emoji = safe_header("X-Agent-Emoji")
         task.activity_note = params[:activity_note] || params.dig(:task, :activity_note)
       end
 

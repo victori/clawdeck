@@ -1,7 +1,15 @@
 class Task < ApplicationRecord
+  def self.sqlite_adapter?
+    connection_db_config.adapter == "sqlite3"
+  end
+
   belongs_to :user
   belongs_to :board
   has_many :activities, class_name: "TaskActivity", dependent: :destroy
+
+  if sqlite_adapter?
+    serialize :tags, coder: JSON
+  end
 
   enum :priority, { none: 0, low: 1, medium: 2, high: 3 }, default: :none, prefix: true
   enum :status, { inbox: 0, up_next: 1, in_progress: 2, in_review: 3, done: 4 }, default: :inbox
@@ -35,6 +43,22 @@ class Task < ApplicationRecord
   scope :assigned_to_agent, -> { where(assigned_to_agent: true).reorder(assigned_at: :asc) }
   scope :unassigned, -> { where(assigned_to_agent: false) }
   default_scope { order(completed: :asc, position: :asc) }
+
+  scope :tagged_with, ->(tag) {
+    if sqlite_adapter?
+      where("tags LIKE ?", "%\"#{sanitize_sql_like(tag)}\"%")
+    else
+      where("? = ANY(tags)", tag)
+    end
+  }
+
+  def self.tags_list(scope)
+    if sqlite_adapter?
+      scope.where.not(tags: [nil, "", "[]"]).map(&:tags).flatten.uniq.sort
+    else
+      scope.where.not(tags: []).pluck(:tags).flatten.uniq.sort
+    end
+  end
 
   # Agent assignment methods
   def assign_to_agent!
